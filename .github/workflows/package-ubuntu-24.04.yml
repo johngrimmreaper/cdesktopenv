@@ -87,6 +87,8 @@ jobs:
       - name: Build cde-desktop binary package
         shell: bash
         working-directory: cde
+        env:
+          IFFEFLAGS: -d1
         run: |
           set -Eeuo pipefail
 
