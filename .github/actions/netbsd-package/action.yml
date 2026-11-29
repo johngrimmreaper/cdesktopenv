@@ -1,0 +1,128 @@
+name: Build and install the NetBSD wm/cde package
+description: Test the checked-out CDE commit with the native pkgsrc-current recipe
+inputs:
+  series:
+    description: NetBSD target series
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Export the selected Git tree
+      shell: bash
+      run: |
+        job="$RUNNER_TEMP/netbsd-ci"
+        mkdir -p "$job/diagnostics"
+        test "$(git rev-parse HEAD)" = "$CDE_SHA"
+        tree=$(git rev-parse "$CDE_SHA:cde")
+        mtime=$(git show -s --format=%cI "$CDE_SHA")
+        git archive --format=tar --prefix=cde/ --mtime="$mtime" "$tree" |
+          gzip -n > "$job/cde-source.tar.gz"
+        {
+          echo "CDE repository: $CDE_REPOSITORY"
+          echo "CDE commit: $CDE_SHA"
+          echo "Repository tree: $(git rev-parse HEAD^{tree})"
+          echo "CDE source tree: $tree"
+          sha256sum "$job/cde-source.tar.gz"
+        } | tee "$job/diagnostics/source.txt" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Install QEMU and CD image tools
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --no-install-recommends -y acl fdisk jq qemu-system-x86 seabios xorriso
+
+    - name: Boot the verified NetBSD guest
+      id: vm
+      shell: bash
+      env:
+        NETBSD_SERIES: ${{ inputs.series }}
+      run: bash .github/scripts/start-netbsd-vm.sh "$NETBSD_SERIES"
+
+    - name: Export pkgsrc-current
+      id: pkgsrc
+      shell: bash
+      run: |
+        job="$RUNNER_TEMP/netbsd-ci"
+        cd "$job"
+        git clone --bare --depth=1 --single-branch --branch trunk --no-tags \
+          https://github.com/NetBSD/pkgsrc.git pkgsrc.git
+        git --git-dir=pkgsrc.git rev-parse refs/heads/trunk | tee pkgsrc.revision
+        git --git-dir=pkgsrc.git archive --format=tar --prefix=pkgsrc/ "$(cat pkgsrc.revision)" |
+          gzip -1n > pkgsrc.tar.gz
+        sha256sum cde-source.tar.gz pkgsrc.tar.gz | tee SHA256
+        cp pkgsrc.revision SHA256 diagnostics/
+        echo "pkgsrc trunk: $(cat pkgsrc.revision)" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Build and install wm/cde
+      id: build
+      shell: bash
+      run: |
+        job="$RUNNER_TEMP/netbsd-ci"
+        ssh -F "$job/ssh_config" netbsd 'mkdir -p /var/tmp/cde-ci/diagnostics'
+        scp -F "$job/ssh_config" "$job"/{cde-source.tar.gz,pkgsrc.tar.gz,pkgsrc.revision,SHA256} \
+          .github/scripts/{build-netbsd-package,report-netbsd-motif}.sh netbsd:/var/tmp/cde-ci/
+        ssh -F "$job/ssh_config" netbsd sh /var/tmp/cde-ci/build-netbsd-package.sh \
+          "$CDE_SHA" "$(git rev-parse "$CDE_SHA:cde")" 2>&1 | tee "$job/diagnostics/build.log"
+
+    - name: Collect guest diagnostics and Motif reports
+      if: ${{ !cancelled() && steps.build.outcome != 'skipped' && steps.vm.outcome == 'success' }}
+      shell: bash
+      env:
+        BUILD_OUTCOME: ${{ steps.build.outcome }}
+      run: |
+        job="$RUNNER_TEMP/netbsd-ci"
+        scp -F "$job/ssh_config" -r netbsd:/var/tmp/cde-ci/diagnostics "$job/diagnostics/guest"
+        for phase in build install; do
+          report="$job/diagnostics/guest/motif-$phase.md"
+          if [[ -s $report ]]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Motif $phase report unavailable." >> "$GITHUB_STEP_SUMMARY"
+            test "$BUILD_OUTCOME" != success
+          fi
+        done
+
+    - name: Analyze the native package log
+      if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+      shell: bash
+      env:
+        NETBSD_RELEASE: ${{ steps.vm.outputs.release }}
+      run: |
+        logs="$RUNNER_TEMP/netbsd-ci/diagnostics"
+        if [[ -s $logs/build.log ]]; then
+          python3 .github/scripts/analyze-build-log.py --log "$logs/build.log" \
+            --label "NetBSD $NETBSD_RELEASE amd64 / wm/cde" \
+            --output-dir "$logs/analyzer" --summary-file "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Retrieve the tested package
+      if: ${{ success() }}
+      shell: bash
+      run: |
+        job="$RUNNER_TEMP/netbsd-ci"
+        mkdir -p "$job/packages"
+        scp -F "$job/ssh_config" 'netbsd:/var/tmp/cde-ci/packages/*.tgz' "$job/packages/"
+
+    - name: Stop NetBSD
+      if: ${{ always() }}
+      shell: bash
+      run: |
+        job="$RUNNER_TEMP/netbsd-ci"
+        if [[ -s $job/vm/qemu.pid ]]; then kill "$(cat "$job/vm/qemu.pid")"; fi
+        df -h "$RUNNER_TEMP" > "$job/diagnostics/runner-disk.txt"
+
+    - name: Upload diagnostics
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: cde-netbsd-${{ inputs.series }}-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/netbsd-ci/diagnostics
+        if-no-files-found: error
+
+    - name: Upload the tested NetBSD package
+      if: ${{ success() }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: cde-netbsd-${{ steps.vm.outputs.release }}-amd64-${{ env.CDE_SHA }}
+        path: ${{ runner.temp }}/netbsd-ci/packages/*.tgz
+        if-no-files-found: error
