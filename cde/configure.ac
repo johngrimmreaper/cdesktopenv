@@ -657,13 +657,12 @@ dnl Right now this only works on linux and netbsd (9.2 tested)
 dnl PAM configuration directory - configurable for non-root installs
 AC_ARG_WITH([pam-dir],
   AS_HELP_STRING([--with-pam-dir=DIR],
-    [directory for PAM configuration files (default: /etc/pam.d, or PREFIX/etc/pam.d if prefix is not /usr)]),
+    [directory for PAM configuration files (default: /etc/pam.d for /usr and /usr/local, otherwise PREFIX/etc/pam.d)]),
   [PAM_CONFDIR="$withval"],
-  [if test "x$cde_prefix" = "x/usr" -o "x$cde_prefix" = "x/usr/local"; then
-     PAM_CONFDIR="/etc/pam.d"
-   else
-     PAM_CONFDIR="${cde_prefix}/etc/pam.d"
-   fi])
+  [case "$prefix" in
+     /usr|/usr/local) PAM_CONFDIR="/etc/pam.d" ;;
+     *) PAM_CONFDIR="${prefix}/etc/pam.d" ;;
+   esac])
 AC_SUBST(PAM_CONFDIR)
 
 if test "$supports_pam" = "yes"
