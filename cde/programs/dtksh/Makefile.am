@@ -44,11 +44,6 @@ if SOLARIS
 dtksh_LDADD += -lsecdb -lsocket -lnsl
 endif
 
-if AIX
-dtksh_CPPFLAGS += -D_IBMRPC_
-dtksh_LDFLAGS = -bE:dtksh.exp
-endif
-
 dtksh_SOURCES = init.c \
                 widget.c \
                 dtkcvt.c \
@@ -60,10 +55,15 @@ dtksh_SOURCES = init.c \
                 extra.c \
                 msgs.c
 
+if AIX
+# Keep the required ABI even when KSH93_CFLAGS is explicitly overridden.
+KSH93_AIX_CFLAGS = -maix64 -DL_cuserid=9
+endif
+
 # ksh93 has its own feature detection and header search paths.  Use
 # the separately configured flags rather than CDE's augmented CFLAGS.
 ksh93/bin/ksh:
-	ksh93/bin/package flat make CCFLAGS='$(KSH93_CFLAGS) $(KSH93_SHOPTS)'
+	ksh93/bin/package flat make CCFLAGS='$(KSH93_CFLAGS) $(KSH93_AIX_CFLAGS) $(KSH93_SHOPTS)'
 
 init.c: ksh93/bin/ksh
 	$(CP) ksh93/src/cmd/ksh93/sh/init.c ./
