@@ -335,6 +335,7 @@ lib/csa/rtable4_xdr.c
 lib/DtWidget/UNIXbindings
 
 # lib/tt
+lib/tt/lib/dummy.cxx
 lib/tt/bin/dbck/ttdbck
 lib/tt/bin/scripts/ttce2xdr
 lib/tt/bin/shell/ttcp
