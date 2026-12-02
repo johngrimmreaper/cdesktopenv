@@ -29,6 +29,17 @@ AC_PREREQ([2.69])
 AC_CANONICAL_HOST
 AC_CANONICAL_BUILD
 
+dnl Select the AIX 64-bit ABI before compiler and libtool probes.
+dnl The AIX port currently targets GCC and the native AIX linker.
+AS_CASE([$host_os], [aix*], [
+    : ${CC:=gcc}
+    : ${CXX:=g++}
+    CFLAGS="$CFLAGS -maix64"
+    CXXFLAGS="$CXXFLAGS -maix64"
+    LDFLAGS="$LDFLAGS -maix64"
+    OBJECT_MODE=64
+    export OBJECT_MODE
+])
 dnl These must be up here for the compiler search list to actually work
 AC_ARG_VAR([KSH93_CFLAGS],
     [C compiler flags for bundled ksh93 (default: initial CFLAGS)])
