@@ -86,9 +86,6 @@
 #define IOVMAX MSG_MAXIOVLEN
 extern "C"
 {
-          fchmod(int, mode_t);
-          statfs(const char *, struct statfs *);
-          mntctl(int, int, char *);
   ssize_t writev(int, const struct iovec *, int);
 }
 #endif /* _AIX */
@@ -989,18 +986,6 @@ int FileSystemSpace(const char *file_path, size_t bytes, char **fsname)
     if (statvfs(file_path,&statvfs_buf) < 0) return 0;
 #endif
 
-#ifdef _AIX
-    struct statfs	statfs_buf;
-
-    if (statfs(file_path,&statfs_buf) < 0) return 0;
-    if (statfs_buf.f_vfstype == MNT_NFS)
-    {
-        struct vmount *vm;
-        vm = get_vmount(&(statfs_buf.f_fsid));
-        strcpy (statfs_buf.f_fname, vmt2dataptr (vm, VMT_STUB));
-    }
-#endif /* _AIX */
-
     if (bytes != 0)
     {
 
@@ -1035,13 +1020,8 @@ int FileSystemSpace(const char *file_path, size_t bytes, char **fsname)
 
     if (fserror)
     {
-#ifdef _AIX
-	*fsname = (char*) calloc(1, strlen(statfs_buf.f_fname)+1);
-        strcpy (*fsname, statfs_buf.f_fname);
-#else
 	*fsname = (char*) calloc(1, strlen(file_path)+1);
         strcpy (*fsname, file_path);
-#endif
         return 0;
     }
     return 1;
