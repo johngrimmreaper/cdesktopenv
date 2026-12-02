@@ -61,16 +61,16 @@
 
 #if defined(__linux__)
 #include <sys/vfs.h>
-#include <stdarg.h>
 #elif defined(_AIX)
 #include <sys/vfs.h>
 #include <sys/statfs.h>
 #include <sys/statvfs.h>
+extern int getdomainname(char*, int);
 #else
 #include <sys/statvfs.h>
 #include <stdio.h>
-#include <stdarg.h>
 #endif
+#include <stdarg.h>
 #include <sys/stat.h>
 
 #define BUFLEN 512
@@ -741,7 +741,7 @@ Boolean cc_is_digit(istream& in)
 
 unsigned long disk_space(const char* path)
 {
-#if defined (SVR4) || defined(CSRG_BASED)
+#if defined (SVR4) || defined(CSRG_BASED) || defined(_AIX)
    struct statvfs statfs_buf;
 #else
    struct statfs statfs_buf;
@@ -749,7 +749,7 @@ unsigned long disk_space(const char* path)
 
    long free_bytes;
 
-#if defined (SVR4) || defined(CSRG_BASED)
+#if defined (SVR4) || defined(CSRG_BASED) || defined(_AIX)
    if ( statvfs(path, &statfs_buf) == 0 ) {
       free_bytes = statfs_buf.f_bavail * statfs_buf.f_frsize ;
 #else
