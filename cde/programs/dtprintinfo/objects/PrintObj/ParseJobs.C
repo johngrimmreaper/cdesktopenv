@@ -33,13 +33,6 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
-#if defined(_AIX)
-   /*
-    * XXXXX - AIX hack alert!!! This is needed for an AIX defect
-    * in the definition of inet_addr in <arpa/inet.h>
-    */
-extern "C" in_addr_t inet_addr(const char *);
-#endif
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <errno.h>
@@ -66,13 +59,10 @@ extern "C" in_addr_t inet_addr(const char *);
   #include <regex.h>
 #endif
 
-#if defined(aix)
+#if defined(_AIX)
 extern "C" { int rresvport(int *); }
 #endif
 
-#if defined(aix)
-  extern "C" { extern int seteuid(uid_t); }
-#endif
 #define SETEUID(id) seteuid((uid_t)id)
 
 #include "ParseJobs.h"
@@ -316,7 +306,7 @@ JobOutputType DetermineOutput(char *output)
 
 /////////////////////////////   LOCAL PARSERS /////////////////////////////////
 
-#ifdef aix
+#ifdef _AIX
 void LocalPrintJobs(char *printer, char **job_list, int *n_jobs)
 {
    char *output;
