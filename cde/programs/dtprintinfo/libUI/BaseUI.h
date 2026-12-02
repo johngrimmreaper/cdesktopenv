@@ -45,7 +45,7 @@
    #define true B_TRUE
    #define false B_FALSE
 # endif
-#elif defined(__linux__) || defined(CSRG_BASED)
+#elif defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 #include <stdbool.h>
 #define boolean bool
 #else

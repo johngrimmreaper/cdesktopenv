@@ -51,13 +51,6 @@
 #include <strings.h>            /* need to get bzero defined */
 #endif /* _AIX */
 
-#if defined(aix)
-extern "C"
-{
-extern int strcasecmp(const char *,  const char *);
-}
-#endif
-
 #define IsContainer(p) (p->UIClass() == CONTAINER)
 
 #ifdef DEBUG
