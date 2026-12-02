@@ -296,7 +296,7 @@ GetLoginInfo(struct display *d, int *loginType, char *ttyName, char **hostname)
  *
  *  return codes indicate authentication results.
  ***************************************************************************/
-Authenticate( struct display *d, char *name, char *passwd, char **msg )
+int Authenticate( struct display *d, char *name, char *passwd, char **msg )
 {
   int arc;
   int rc;
@@ -320,7 +320,7 @@ Authenticate( struct display *d, char *name, char *passwd, char **msg )
     * No more challenges. User failed login.
     */
     unknown = 0;
-    loginfailed(name, hostname, tty);
+    loginfailed(name, hostname, tty, AUDIT_FAIL_AUTH);
     return(VF_INVALID);
   }
 
@@ -352,7 +352,7 @@ Authenticate( struct display *d, char *name, char *passwd, char **msg )
    /*
     * No more challenges. User failed login.
     */
-    loginfailed(name, hostname, tty);
+    loginfailed(name, hostname, tty, AUDIT_FAIL_AUTH);
     return(VF_INVALID);
   }
 
@@ -366,7 +366,7 @@ Authenticate( struct display *d, char *name, char *passwd, char **msg )
    /* 
     * Login restrictions disallow login.
     */
-    loginfailed(name, hostname, tty);
+    loginfailed(name, hostname, tty, AUDIT_FAIL);
     return(VF_MESSAGE);
   }
 

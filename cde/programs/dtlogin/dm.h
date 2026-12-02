@@ -193,7 +193,7 @@
  *
  ***************************************************************************/
 
-#if defined(SYSV) || defined(SVR4) || defined(__linux__) || defined(CSRG_BASED)
+#if defined(SYSV) || defined(SVR4) || defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 #   include	<sys/wait.h>
 # define waitCode(w)	WEXITSTATUS(w)
 # define waitSig(w)	WTERMSIG(w)
