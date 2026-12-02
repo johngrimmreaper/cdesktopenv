@@ -11,8 +11,12 @@ libcgm_a_CFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)	\
 
 libcgm_a_SOURCES = cgmcmds.c cgmcommon.c cgmio.c cgmtext.c getcgm.c
 RANLIB = echo
-libcgm_a_AR = $(LD) -r -o
 
+if !AIX
+libcgm_a_AR = $(LD) -r -o
+else
+libcgm_a_AR = $(LD) -b64 -r -o
+endif
 noinst_PROGRAMS = testcgm
 testcgm_CPPFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)	\
 	-I$(top_srcdir)/include/DtI

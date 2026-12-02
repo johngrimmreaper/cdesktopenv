@@ -13,4 +13,9 @@ libOliasSearch_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libOliasSearch_a_SOURCES = ../Prelude.h $(OliasSearch_SRCS)
 
 RANLIB = echo
+
+if !AIX
 libOliasSearch_a_AR = $(LD) -r -o
+else
+libOliasSearch_a_AR = $(LD) -b64 -r -o
+endif

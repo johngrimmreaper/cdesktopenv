@@ -13,8 +13,12 @@ libDtSR_a_CXXFLAGS = -I../Base -I./Util_Classes -I../..	\
 libDtSR_a_SOURCES = $(DtSR_SRCS)
 
 RANLIB = echo
-libDtSR_a_AR = $(LD) -r -o
 
+if !AIX
+libDtSR_a_AR = $(LD) -r -o
+else
+libDtSR_a_AR = $(LD) -b64 -r -o
+endif
 BUILT_SOURCES = DtSR.msg
 CLEANFILES = $(BUILT_SOURCES)
 

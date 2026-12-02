@@ -13,4 +13,9 @@ libPreferences_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libPreferences_a_SOURCES = ../Prelude.h $(Preferences_SRCS)
 
 RANLIB = echo
+
+if !AIX
 libPreferences_a_AR = $(LD) -r -o
+else
+libPreferences_a_AR = $(LD) -b64 -r -o
+endif

@@ -12,8 +12,12 @@ libOther_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libOther_a_SOURCES = ../Prelude.h $(Other_SRCS)
 
 RANLIB = echo
-libOther_a_AR = $(LD) -r -o
 
+if !AIX
+libOther_a_AR = $(LD) -r -o
+else
+libOther_a_AR = $(LD) -b64 -r -o
+endif
 BUILT_SOURCES = Other.msg
 CLEANFILES = $(BUILT_SOURCES)
 

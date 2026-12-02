@@ -12,8 +12,12 @@ libManagers_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libManagers_a_SOURCES = ../Prelude.h $(Managers_SRCS)
 
 RANLIB = echo
-libManagers_a_AR = $(LD) -r -o
 
+if !AIX
+libManagers_a_AR = $(LD) -r -o
+else
+libManagers_a_AR = $(LD) -b64 -r -o
+endif
 BUILT_SOURCES = Managers.msg
 CLEANFILES = $(BUILT_SOURCES)
 
