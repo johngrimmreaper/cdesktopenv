@@ -52,7 +52,7 @@
 #include "StringFuncsI.h" /* in DtHelp library */
 
 #ifdef _AIX
-#include <LocaleXlate.h>
+#include <Dt/LocaleXlate.h>
 #endif
 
 #ifndef NL_CAT_LOCALE
