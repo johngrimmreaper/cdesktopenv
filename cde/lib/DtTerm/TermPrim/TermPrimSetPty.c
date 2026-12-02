@@ -49,9 +49,9 @@
 #endif	/* USE_SRIOCSREDIR */
 
 #ifdef	USE_TIOCCONS
-#ifdef  IBM_ARCHITECTURE
+#ifdef _AIX
 #include <sys/ioctl.h>
-#endif  /* IBM_ARCHITECTURE */
+#endif  /* _AIX */
 #include <sys/stat.h>
 #endif	/* USE_TIOCCONS */
 
@@ -559,7 +559,7 @@ _DtTermPrimPtyInit
             TMODE (XTTYMODE_eof,   tio.c_cc[VEOF]);
             TMODE (XTTYMODE_eol,   tio.c_cc[VEOL]);
 
-#if	defined(IBM_ARCHITECTURE)
+#if	defined(_AIX)
             TMODE (XTTYMODE_start, tio.c_cc[VSTRT]);
             TMODE (XTTYMODE_stop,  tio.c_cc[VSTOP]);
             TMODE (XTTYMODE_susp,  tio.c_cc[VSUSP]);

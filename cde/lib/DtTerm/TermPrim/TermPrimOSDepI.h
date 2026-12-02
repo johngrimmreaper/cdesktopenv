@@ -89,7 +89,7 @@
 # endif /* (_XOPEN_VERSION == 3) */
 #endif /* SUN */
 
-#ifdef	IBM_ARCHITECTURE
+#ifdef _AIX
 /* this seems to be #define'ed in the world of imake... */
 # define USE_TIOCCONS		/* use tioccons for -C		*/
 # define HAS_SETEUID		/* seteuid available		*/
@@ -97,7 +97,7 @@
 # define USE_PTYS		/* use ptys			*/
 # define USE_SETCSMAP		/* use setcsmap() for multi-byte*/
 # define USE_TCSENDBREAK	/* use tiocbreak()		*/
-#endif /* IBM_ARCHITECTURE */
+#endif /* AIX */
 
 #endif	/* _Dt_TermPrimOSDepI_h */
 /* DON'T ADD ANYTHING AFTER THIS #endif... */
