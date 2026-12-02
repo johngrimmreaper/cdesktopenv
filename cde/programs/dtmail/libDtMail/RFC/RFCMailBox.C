@@ -63,7 +63,7 @@
 #include <sys/stat.h>
 #include <sys/param.h>
 #include <sys/uio.h>
-#if !defined(__aix) && !defined(__linux__) && !defined(CSRG_BASED)
+#if !defined(_AIX) && !defined(__linux__) && !defined(CSRG_BASED)
 #include <sys/systeminfo.h>
 #endif
 #include <sys/wait.h>
@@ -94,8 +94,8 @@ extern "C" {
 #endif
 
 #if defined(sun)
-#define	LCL_SIG_HANDLER_SIGNATURE	
-#elif defined(__aix) || defined(__linux__) || defined(CSRG_BASED)
+#define LCL_SIG_HANDLER_SIGNATURE
+#else
 #define	LCL_SIG_HANDLER_SIGNATURE	int
 #endif
 

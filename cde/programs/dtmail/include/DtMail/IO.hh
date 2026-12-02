@@ -41,9 +41,6 @@
  *+ENOTICE
  */
 
-#ifndef I_HAVE_NO_IDENT
-#endif
-
 #ifndef _IO_HH
 #define _IO_HH
 

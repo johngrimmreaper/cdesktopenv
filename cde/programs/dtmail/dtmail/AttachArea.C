@@ -40,16 +40,19 @@
  *+ENOTICE
  */
 
-#ifndef I_HAVE_NO_IDENT
-#endif
-
 #include <EUSCompat.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <stdio.h>
 #include <Dt/Editor.h>
+#ifdef _AIX
+extern "C" {
+#endif
 #include <Xm/ColorObjP.h>
+#ifdef _AIX
+}
+#endif
 
 #include "EUSDebug.hh"
 

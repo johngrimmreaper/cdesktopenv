@@ -41,9 +41,6 @@
  *+ENOTICE
  */
 
-#ifndef I_HAVE_NO_IDENT
-#endif
-
 #include <EUSCompat.h>
 #include <stdlib.h>
 #include <string.h>
@@ -491,7 +488,7 @@ RFCValue::toDate(void)
 
 	new_time.tm_isdst = -1;
 	date.dtm_date = SafeMktime(&new_time);
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	date.dtm_tz_offset_secs = timezone;
 #else
 	date.dtm_tz_offset_secs = new_time.tm_gmtoff;

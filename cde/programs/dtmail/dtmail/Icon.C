@@ -59,7 +59,13 @@
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#ifdef _AIX
+extern "C" {
+#endif
 #include <Xm/ColorObjP.h>
+#ifdef _AIX
+}
+#endif
 
 Icon::Icon ( 
     Attachment *classparent, 
