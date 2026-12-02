@@ -128,9 +128,9 @@ XCOMM endif
 !!      Set this to the screen number where you would like the login
 !!      dialogs to show up in a Xinerama configuration.
 
-
+#ifdef USE_XINERAMA
 Dtlogin*xineramaPreferredScreen:	0
-
+#endif
 
 !!######################################################################
 !!
