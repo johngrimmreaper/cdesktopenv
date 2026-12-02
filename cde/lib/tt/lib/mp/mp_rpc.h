@@ -48,7 +48,6 @@
 #if defined(_AIX)
 extern "C" {
   void svcerr_auth (SVCXPRT *, enum auth_stat);
-  SVCXPRT *svcfd_create(int,int,int);
   void svc_getreqset(fd_set *);
 };
 #endif

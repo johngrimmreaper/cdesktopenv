@@ -71,7 +71,6 @@
 #	define ttMountPt(e)		(e).mnt_mountp
 #	define ttCloseMntTbl(f)		fclose(f)
 #elif defined(_AIX)
-	extern "C" int mntctl(int,int,char *);
 #	include <sys/vfs.h>
 #	define MNTTYPE_NFS		"nfs"
 #	define ttOpenMntTbl(path,mode)	((FILE *) 1)

@@ -169,7 +169,7 @@ init(int init_as_source)
 		return 0;
 	}
 #else
-#if defined(__linux__) || defined(CSRG_BASED)
+#if defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 	socklen_t	len;
 #else
 	int		len;
@@ -431,7 +431,7 @@ accept()
 {
 	if (_msgsock == -1) {
 #ifndef OPT_TLI
-#if defined(__linux__) || defined(CSRG_BASED)
+#if defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 		socklen_t		addrlen = sizeof(sockaddr_in);
 #else
 		int			addrlen = sizeof(sockaddr_in);

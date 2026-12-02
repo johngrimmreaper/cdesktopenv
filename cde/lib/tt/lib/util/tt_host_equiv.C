@@ -36,12 +36,12 @@
 
 #define X_INCLUDE_NETDB_H
 #define XOS_USE_XT_LOCKING
-#if defined(__linux__) || defined(CSRG_BASED)
+#if defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 #define index
 #define rindex
 #endif
 #include <X11/Xos_r.h>
-#if defined(__linux__) || defined(CSRG_BASED)
+#if defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 #undef index
 #undef rindex
 #endif
