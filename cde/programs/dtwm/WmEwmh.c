@@ -31,7 +31,9 @@
 #include "WmEwmh.h"
 #include "WmWinList.h"
 #include "WmFunction.h"
+#ifdef USE_XINERAMA
 #include "WmMultiHead.h"
+#endif
 #include "WmProperty.h"
 #include "WmWinState.h"
 #include "WmWrkspace.h"
@@ -207,6 +209,7 @@ static void ProcessNetWmStateBelow (ClientData *pCD, long action)
 void ProcessNetWmFullscreenMonitors (ClientData *pCD,
     int top, int bottom, int left, int right)
 {
+#ifdef USE_XINERAMA
     WmHeadInfo_t *pHeadInfo;
 
     pCD->fullscreenAuto = True;
@@ -228,7 +231,12 @@ void ProcessNetWmFullscreenMonitors (ClientData *pCD,
     pCD->fullscreenWidth = left == right ? pHeadInfo->width :
 	    pHeadInfo->x_org + pHeadInfo->width;
     free(pHeadInfo);
-
+#else
+    pCD->fullscreenX = 0;
+    pCD->fullscreenY = 0;
+    pCD->fullscreenWidth = DisplayWidth(DISPLAY, SCREEN_FOR_CLIENT(pCD));
+    pCD->fullscreenHeight = DisplayHeight(DISPLAY, SCREEN_FOR_CLIENT(pCD));
+#endif
     pCD->fullscreenAuto = False;
 }
 
