@@ -13,4 +13,9 @@ libGraphics_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libGraphics_a_SOURCES = ../Prelude.h $(Graphics_SRCS)
 
 RANLIB = echo
+
+if !AIX
 libGraphics_a_AR = $(LD) -r -o
+else
+libGraphics_a_AR = $(LD) -b64 -r -o
+endif

@@ -16,8 +16,12 @@ libUAS_a_SOURCES =
 libUAS_a_LIBADD = Base/libBase.a MMDB/libMMDB.a DtSR/libDtSR.a
 
 RANLIB = echo
-libUAS_a_AR =  $(LD) -r -o
 
+if !AIX
+libUAS_a_AR =  $(LD) -r -o
+else
+libUAS_a_AR =  $(LD) -b64 -r -o
+endif
 noinst_DATA = UAS.msg
 
 UAS.msg: $(UAS_MSGS)

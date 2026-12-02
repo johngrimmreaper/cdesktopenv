@@ -13,8 +13,12 @@ libMMDB_a_CXXFLAGS = -I../Base -I../.. $(DTINFO_DEFINES)	\
 libMMDB_a_SOURCES = $(MMDB_SRCS)
 
 RANLIB = echo
-libMMDB_a_AR = $(LD) -r -o
 
+if !AIX
+libMMDB_a_AR = $(LD) -r -o
+else
+libMMDB_a_AR = $(LD) -b64 -r -o
+endif
 
 BUILT_SOURCES = MMDB.msg
 CLEANFILES = $(BUILT_SOURCES)

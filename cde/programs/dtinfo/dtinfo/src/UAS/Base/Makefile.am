@@ -13,8 +13,12 @@ libBase_a_CXXFLAGS = -I.. -I ../.. -I../Support $(DTINFO_DEFINES)	\
 libBase_a_SOURCES = $(Base_SRCS)
 
 RANLIB = echo
-libBase_a_AR = $(LD) -r -o
 
+if !AIX
+libBase_a_AR = $(LD) -r -o
+else
+libBase_a_AR = $(LD) -b64 -r -o
+endif
 BUILT_SOURCES = Base.msg
 CLEANFILES = $(BUILT_SOURCES)
 

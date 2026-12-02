@@ -12,8 +12,12 @@ libQuery_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libQuery_a_SOURCES = ../Prelude.h $(Query_SRCS)
 
 RANLIB = echo
-libQuery_a_AR = $(LD) -r -o
 
+if !AIX
+libQuery_a_AR = $(LD) -r -o
+else
+libQuery_a_AR = $(LD) -b64 -r -o
+endif
 BUILT_SOURCES = Query.msg
 CLEANFILES = $(BUILT_SOURCES)
 

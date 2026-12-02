@@ -13,5 +13,9 @@ libMarks_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libMarks_a_SOURCES = ../Prelude.h $(Marks_SRCS)
 
 RANLIB = echo
-libMarks_a_AR = $(LD) -r -o
 
+if !AIX
+libMarks_a_AR = $(LD) -r -o
+else
+libMarks_a_AR = $(LD) -b64 -r -o
+endif

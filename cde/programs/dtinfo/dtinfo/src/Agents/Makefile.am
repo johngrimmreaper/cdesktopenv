@@ -12,8 +12,12 @@ libAgents_a_CXXFLAGS = $(DTINFO_DEFINES) $(DTINFO_INCLUDES)
 libAgents_a_SOURCES = ../Prelude.h $(Agents_SRCS)
 
 RANLIB = echo
-libAgents_a_AR = $(LD) -r -o
 
+if !AIX
+libAgents_a_AR = $(LD) -r -o
+else
+libAgents_a_AR = $(LD) -b64 -r -o
+endif
 BUILT_SOURCES = Agents.msg
 CLEANFILES = $(BUILT_SOURCES)
 
