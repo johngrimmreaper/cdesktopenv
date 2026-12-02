@@ -165,7 +165,7 @@
 /* about above.  So, declare them only if we don't already have them */
 /* ----------------------------------------------------------------- */
 
-#if defined(__sun) || defined(_INCLUDE_BSD_SOURCE) || defined(__aix) || defined(__linux__)
+#if defined(__sun) || defined(_INCLUDE_BSD_SOURCE) || defined(_AIX) || defined(__linux__)
        /* the "u_types" are defined in standard files */
 #      undef _INCLUDE_BSD_SOURCE
 #else
@@ -177,12 +177,15 @@
 
 /* Use these if you must ensure that  you get a specific number of bits */
 /* -------------------------------------------------------------------- */
+
+#ifndef _AIX
 typedef char  int8;
 typedef short int16;
 typedef long  int32;
 typedef unsigned char  u_int8;
 typedef unsigned short u_int16;
 typedef unsigned long  u_int32;
+#endif
 
 #define __xechar_is_signed
 #undef  __xechar_is_unsigned

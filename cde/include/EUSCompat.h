@@ -77,19 +77,13 @@ typedef enum {B_FALSE, B_TRUE} boolean_t;
 /*
 ** AIX defines
 */
-#if defined(AIX)
-
-#ifndef KERNEL
-#define KERNEL
-#endif
+#if defined(_AIX)
 
 #ifndef _BSD_INCLUDES
 #define _BSD_INCLUDES
 #endif
 
 #include <sys/types.h>
-
-#define _SC_PAGESIZE	_SC_PAGE_SIZE
 
 #ifndef MAXPATHLEN
 #include <sys/param.h>

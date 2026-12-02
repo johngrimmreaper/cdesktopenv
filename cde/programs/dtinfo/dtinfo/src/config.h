@@ -83,6 +83,7 @@ char *gettext(char *text)
 #define FALSE 0
 //typedef unsigned char bool;
 
+#ifndef _AIX
 typedef char  int8;
 typedef short int16;
 typedef int   int32;
@@ -91,6 +92,7 @@ typedef unsigned short u_int16;
 typedef unsigned int   u_int32;
 typedef unsigned int   u_int;
 typedef unsigned char  u_char;
+#endif
 
 // NOTE: let's find a good home for this 
 // NOTE: ( arbitrary? value ) - jbm
