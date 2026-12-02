@@ -63,7 +63,7 @@
 #include <termios.h>
 #include <time.h>
 
-#if defined(sgi) || defined(CSRG_BASED)
+#if defined(CSRG_BASED)
 #include <getopt.h>
 #endif
 
@@ -458,9 +458,6 @@ main(int argc, char** argv, char **envp)
 		}
 #endif				/*OPT_TLI*/
 		if (!svc_register(transp, TT_DBSERVER_PROG, TT_DBSERVER_VERS,
-#ifdef _AIX
-				  (void(*)())
-#endif
 				  _tt_dbserver_prog_1,
 				  0)) // this zero means leave portmapper alone
 		{
@@ -499,9 +496,6 @@ main(int argc, char** argv, char **envp)
 		}
 								
 		if (!svc_register(transp, TT_DBSERVER_PROG, TT_DBSERVER_VERS,
-#ifdef _AIX
-				  (void(*)())
-#endif
 				  _tt_dbserver_prog_1, IPPROTO_TCP)) {
 			_tt_syslog(errstr, LOG_ERR, "svc_register() == 0");
 			exit(1);

@@ -57,12 +57,7 @@ extern "C" { char *	nc_sperror(); }
 static int	gettransient(int,int,int *);
 #endif /* OPT_TLI */
 
-#if defined(OPT_BUG_AIX)
-     typedef void (*SERVICE_FN_TYPE)();
-#else
-     typedef void (*SERVICE_FN_TYPE)(struct svc_req *, SVCXPRT*);
-#endif
-
+typedef void (*SERVICE_FN_TYPE)(struct svc_req *, SVCXPRT*);
 
 /* 
  * Constructs an rpc server for the given program, version and socket.
@@ -371,7 +366,7 @@ gettransient(int proto, int vers, int *sockp)
 #ifndef OPT_TLI
 	int			found;
 	int			s;
-#if defined(__linux__) || defined(CSRG_BASED)
+#if defined(__linux__) || defined(CSRG_BASED) || defined(_AIX)
 	socklen_t		len;
 #else
 	int			len;
