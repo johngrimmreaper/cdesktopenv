@@ -880,11 +880,8 @@ static float dphm = 300.*2540.;
    strcat(resource_class, RC_paperSize); 
                          /* e.g. Dthelpprint.Printer{.<name>}.PaperSize */
    
-#if defined(_AIX)
-   stricmp = strcmp;	/* AIX and USL don't have strcasecmp */
-#else
    stricmp = strcasecmp;
-#endif
+
    if (XrmGetResource(appDB, resource_name, resource_class, 
                       str_type, &value) == True)
    {
@@ -1391,7 +1388,11 @@ void _DtHPrBuildResourceDb(
       (void) GetHomeDir (filename);
       (void) strcat (filename, XDEFAULTS_HOST_FILE);
       len = strlen (filename);
+#ifdef _AIX
+      (void) gethostname (filename+len,1024-len);
+#else
       (void) _XGetHostname (filename+len, 1024-len);
+#endif
       environment = filename;               /* e.g. $HOME/.Xdefaults-<host> */
    }
    envDB = XrmGetFileDatabase (environment);
