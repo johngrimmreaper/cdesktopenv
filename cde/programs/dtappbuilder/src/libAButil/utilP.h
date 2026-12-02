@@ -45,7 +45,7 @@
 /*
  * utilP.h - private file for utility subsystem
  */
-#ifndef _POSIX_SOURCE
+#if !defined(_POSIX_SOURCE) && !defined(_ALL_SOURCE)
 #define _POSIX_SOURCE 1		/* we want to be POSIX-compliant */
 #endif
 

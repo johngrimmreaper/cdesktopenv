@@ -2,7 +2,11 @@ MAINTAINERCLEANFILES = Makefile.in
 
 ABINCLUDES = ../include
 
+if !AIX
 EXTRA_DEFINES =  -D_POSIX_SOURCE=1
+else
+EXTRA_DEFINES = -D_ALL_SOURCE=1
+endif
 
 BUILT_SOURCES = bil_parse.h bil_parse.c
 CLEANFILES = bil_parse.h bil_parse.c

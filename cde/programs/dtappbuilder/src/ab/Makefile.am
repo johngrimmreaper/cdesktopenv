@@ -79,6 +79,11 @@ dtbuilder_LDADD = ../libABil/libABil.a  ../libABobjXm/libABobjXm.a  \
 
 dtbuilder_CFLAGS = -DPIXMAP_WORKAROUND $(ABINCLUDES)
 
+if AIX
+dtbuilder_CFLAGS += -D_ALL_SOURCE=1
+dtbuilder_LDFLAGS = -Wl,-bbigtoc
+endif
+
 dtbuilder_SOURCES = dtb_utils.c \
 		    appfw_ui.c \
 		    about_box_ui.c \
