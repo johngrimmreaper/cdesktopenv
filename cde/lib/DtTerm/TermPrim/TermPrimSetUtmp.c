@@ -354,7 +354,7 @@ UtmpEntryCreate(Widget w, pid_t pid, char *utmpLine)
     if (NULL == (utPtr = getutline(&ut))) {
 	/* build a base utmp entry... */
 	utPtr = &ut;
-#if defined(__AIX)
+#if defined(_AIX)
 	(void) strncpy(utPtr->ut_id, utmpLine,
 		sizeof(utPtr->ut_id));
 #elif defined(__linux__) || defined(sun)
