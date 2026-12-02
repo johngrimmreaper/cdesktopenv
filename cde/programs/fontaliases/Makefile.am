@@ -27,9 +27,13 @@ fixed.alias: mk_fonts_alias
 
 mixed.alias: mk_fonts_alias
 	./$< 1 > $@
-
+if !AIX
 fonts.dir: dtinfo.pcf.gz
 	$(MKFONTDIR) -x bdf .
+else
+fonts.dir: dtinfo.pcf.gz
+	$(MKFONTDIR) .
+endif
 
 install-data-hook:
 	$(MKDIR_P) $(DESTDIR)$(fontaliasesconfdir)
