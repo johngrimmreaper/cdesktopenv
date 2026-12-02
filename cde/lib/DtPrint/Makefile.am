@@ -16,5 +16,9 @@ if SOLARIS
 libDtPrint_la_CFLAGS += -DNO_REGCOMP
 endif
 
+if AIX
+libDtPrint_la_LIBADD = $(XTOOLLIB)
+endif
+
 libDtPrint_la_SOURCES = PrintMsgs.c PrintDlgMgr.c PrintOptions.c PrintSetupB.c \
 			PsubDefProc.c PsubUtil.c

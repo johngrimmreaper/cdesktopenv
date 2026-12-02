@@ -49,6 +49,10 @@ if SOLARIS
 libDtSvc_la_CPPFLAGS += -DOSMAJORVERSION=5 -DOSMINORVERSION=10
 endif
 
+if AIX
+libDtSvc_la_CPPFLAGS += -DOSMAJORVERSION=7 -DOSMINORVERSION=2
+libDtSvc_la_LIBADD = $(LIBTT) $(LIBXIN) -lstdc++ $(XTOOLLIB)
+endif
 
 libDtSvc_la_SOURCES = 	DtCodelibs/buf.C \
 	DtCodelibs/buf.h \

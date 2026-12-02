@@ -44,4 +44,8 @@ libDtMmdb_la_LIBADD = HardCopy/libHardCopy.la \
 		      storage/libstorage.la \
 		      utility/libutility.la
 
+if AIX
+libDtMmdb_la_LIBADD += -lstdc++ $(XTOOLLIB)
+endif
+
 libDtMmdb_la_LDFLAGS = -version-info 2:1:0

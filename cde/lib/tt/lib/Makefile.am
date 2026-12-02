@@ -26,6 +26,10 @@ if LINUX
 libtt_la_LIBADD += $(TIRPCLIB)
 endif
 
+if AIX
+libtt_la_LIBADD += -lstdc++ $(XTOOLLIB)
+endif
+
 # in order to try to keep lib versions the same across platforms, (2.1.0)
 if BSD
 libtt_la_LDFLAGS = -version-info 2:1:0

@@ -13,6 +13,10 @@ libDtMrm_la_CFLAGS = @DT_INCDIR@ @DTI_INCDIR@
 
 libDtMrm_la_SOURCES = DtMrm.c
 
+if AIX
+libDtMrm_la_LIBADD = $(XTOOLLIB)
+endif
+
 # in order to try to keep lib versions the same across platforms, (2.1.0)
 if BSD
 libDtMrm_la_LDFLAGS = -version-info 2:1:0

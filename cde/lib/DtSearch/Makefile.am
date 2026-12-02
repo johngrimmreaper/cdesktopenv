@@ -21,6 +21,10 @@ endif
 
 libDtSearch_la_LIBADD = raima/libraima.la
 
+if AIX
+libDtSearch_la_LIBADD += $(XTOOLLIB)
+endif
+
 libDtSearch_la_SOURCES = apndext.c	ausdopen.c	ausexit.c \
 			 bmstrstr.c	boolpars.c	boolsrch.c \
 			 boolyac.y	cuslang.c	dbchange.c \
