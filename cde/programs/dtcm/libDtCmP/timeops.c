@@ -559,7 +559,7 @@ next_ndays(Tick t, int n)
 	tm.tm_min	= 0;
 	tm.tm_hour	= 0;
 
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	next            = mktime(&tm);
 #else
 	next		= timelocal(&tm);
@@ -652,7 +652,7 @@ prevmonth_exactday(Tick t)
 		prev = previousmonth(previousmonth(t));		/* hop over the month */
 		tm = *_XLocaltime(&prev, localtime_buf);
 		tm.tm_mday = day;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 		tm.tm_isdst = -1;
 		prev =(mktime(&tm)) + sdelta;
 #else
@@ -686,7 +686,7 @@ nextmonth_exactday(Tick t)
 		next = next_nmonth(t, 2);		/* hop over the month */
 		tm = *_XLocaltime(&next, localtime_buf);
 		tm.tm_mday = day;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 		tm.tm_isdst = -1;
 		next = mktime(&tm) + sdelta;
 #else
@@ -704,7 +704,7 @@ nextnyear(Tick t, int n)
 
 	tm	= *_XLocaltime(&t, localtime_buf);
 	tm.tm_year += n;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	return(mktime(&tm));
 #else
 	return(timelocal(&tm));
@@ -735,7 +735,7 @@ prevnyear(Tick t, int n)
 
 	tm = *_XLocaltime(&t, localtime_buf);
 	tm.tm_year -= n;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	return(mktime(&tm));
 #else
 	return(timelocal(&tm));
@@ -767,7 +767,7 @@ previousmonth(Tick t)
 		tm.tm_mday=1;
 		tm.tm_mon--;
 	}
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	tm.tm_isdst = -1;
 	return(mktime(&tm));
 #else
@@ -797,7 +797,7 @@ prev_nmonth(Tick t, int n)
 		tm.tm_mon += 12;
 		tm.tm_year--;
 	}
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	tm.tm_isdst = -1;
 	return(mktime(&tm));
 #else
@@ -814,7 +814,7 @@ jan1(Tick t)
 	tm		= *_XLocaltime(&t, localtime_buf);
 	tm.tm_mon	= 0;
 	tm.tm_mday	= 1;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	tm.tm_isdst = -1;
 	return(mktime(&tm));
 #else
@@ -832,7 +832,7 @@ nextjan1(Tick t)
 	tm.tm_mon	= 0;
 	tm.tm_mday	= 1;
 	tm.tm_year++;	 
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	tm.tm_isdst = -1;
 	return(mktime(&tm));
 #else
@@ -850,7 +850,7 @@ lastjan1(Tick t)
 	tm.tm_mon	= 0;
 	tm.tm_mday	= 1;
 	tm.tm_year--;	 
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	tm.tm_isdst = -1;
 	return(mktime(&tm));
 #else
@@ -869,7 +869,7 @@ lowerbound(Tick t)
 	tm.tm_min	=  0;
 	tm.tm_hour	=  0;
 	tm.tm_isdst	= -1;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	return(mktime(&tm));
 #else
 	return(timelocal(&tm));
@@ -886,7 +886,7 @@ lower_bound(int i, Tick t)
         tm.tm_min       =  0;
         tm.tm_hour      =  i;
 	tm.tm_isdst	= -1;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	return(mktime(&tm));
 #else
         return (timelocal(&tm));
@@ -903,7 +903,7 @@ upperbound(Tick t)
         tm.tm_min       =  59;
         tm.tm_hour      =  23;
 	tm.tm_isdst	= -1;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	return(mktime(&tm)-1);
 #else
         return(timelocal(&tm)-1);
@@ -977,7 +977,7 @@ gmt_off(void)
         Tick t;
         static Tick gmt;
  
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	extern long timezone;
 
         gmt             = timezone;
@@ -1007,7 +1007,7 @@ init_time(void)
 	_Xltimeparams localtime_buf;
 	_Xgtimeparams gmtime_buf;
 
-#if defined(SVR4)
+#if defined(SVR4) || defined(_AIX)
 	/* Fix for QAR 31607 */
 	tzset();
 	if (getenv("TZ") == NULL){

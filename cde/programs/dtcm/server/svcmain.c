@@ -42,7 +42,7 @@
 #include <time.h>
 #include <sys/time.h>
 #include <sys/resource.h>
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 #ifndef _NETINET_IN_H
 #include <netinet/in.h>
 #endif /* _NETINET_IN_H */
@@ -321,7 +321,7 @@ lock_it(void)
 	char	buff [MAXPATHLEN];
 	int	error;
 	int	fd;
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	struct flock locker;
 	locker.l_type = F_WRLCK;
 	locker.l_whence = 0;
@@ -346,7 +346,7 @@ lock_it(void)
 	 * Note, we have to use flock() instead of lockf() because cms process
 	 * is run in each host.
 	 */
-#ifdef SVR4
+#if defined(SVR4) || defined(_AIX)
 	if (fcntl (fd, F_SETLK, &locker) != 0)
 #else
 	if (flock (fd, LOCK_EX|LOCK_NB) != 0)
@@ -492,7 +492,7 @@ init_alarm(void)
 	extern void garbage_collect(int);
 	extern void debug_switch(int);
 
-#if defined(SVR4) && !defined(__linux__)
+#if (defined(SVR4) || defined(_AIX)) && !defined(__linux__)
 	extern void (*sigset(int, void (*)(int)))(int);
 	sigset(SIGUSR1, garbage_collect);
 	sigset(SIGALRM, garbage_collect);
