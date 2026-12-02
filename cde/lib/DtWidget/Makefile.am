@@ -21,6 +21,9 @@ libDtWidget_la_CFLAGS += -DNO_REGCOMP
 libDtWidget_la_LIBADD = -lw -lintl
 endif
 
+if AIX
+libDtWidget_la_LIBADD = $(XTOOLLIB) $(LIBSVC)
+endif
 
 libDtWidget_la_SOURCES = ComboBox.c      Control.c       DialogBox.c \
 			 DtMsgs.c        DtStrDefs.c     EditAreaData.c \

@@ -20,6 +20,9 @@ if SOLARIS
 libDtHelp_la_LIBADD += -lw -lgen
 endif
 
+if AIX
+libDtHelp_la_LIBADD += $(XTOOLLIB)
+endif
 
 libDtHelp_la_SOURCES = Actions.c       AsciiSpc.c      Callbacks.c \
 		       Destroy.c       Environ_c.c     FileListUtils.c \

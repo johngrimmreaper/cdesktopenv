@@ -21,6 +21,10 @@ if SOLARIS
 libDtTerm_la_LIBADD += -lgen
 endif
 
+if AIX
+libDtTerm_la_LIBADD += $(XTOOLLIB) $(LIBSVC)
+endif
+
 if HAS_UTEMPTER_LIBRARY
 libDtTerm_la_LIBADD += -lutempter
 endif
