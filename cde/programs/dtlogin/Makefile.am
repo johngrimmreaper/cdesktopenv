@@ -90,3 +90,7 @@ dtchooser_LDADD += -lgen -lresolv -lbsm -lcmd
 dtlogin_SOURCES += solaris.c solaris.h pam_svc.c pam_svc.h
 endif
 
+if AIX
+dtlogin_LDADD += -lbsd
+XBINDIR = /usr/lpp/X11/bin
+endif

@@ -54,6 +54,10 @@ if NETBSD
 AM_CPPFLAGS += -DXPROJECTROOT="/usr/X11R7" -D__NetBSD__
 endif
 
+if AIX
+AM_CPPFLAGS += -DXPROJECTROOT="/usr/lpp/X11" -D_AIX
+endif
+
 if BSD
 AM_CPPFLAGS += -DCSRG_BASED
 endif
