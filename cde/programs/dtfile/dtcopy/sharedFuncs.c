@@ -60,7 +60,12 @@
 #include <stdio.h>
 #include <errno.h>
 #include <sys/types.h>
+#ifndef _AIX
 #include <sys/mount.h>
+#else
+#include <sys/statvfs.h>
+#include <sys/vfs.h>
+#endif
 #include <pwd.h>
 #include <fcntl.h>
 #if !defined(CSRG_BASED) && !defined(__linux__)
@@ -412,7 +417,7 @@ CopyCheckDeletePermission(
 {
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__linux__)
   struct statfs statbuf;
-#elif defined(__NetBSD__)
+#elif defined(__NetBSD__) || defined(_AIX)
   struct statvfs statbuf;
 #else
   struct stat statbuf;
@@ -421,7 +426,7 @@ CopyCheckDeletePermission(
 
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__linux__)
   if (statfs(parentdir,&statbuf) < 0)  /* does not exist */
-#elif defined(__NetBSD__)
+#elif defined(__NetBSD__) || defined(_AIX)
   if (statvfs(parentdir,&statbuf) < 0)  /* does not exist */
 #else
   if (lstat(parentdir,&statbuf) < 0)  /* does not exist */
