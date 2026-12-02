@@ -340,7 +340,7 @@ CleanUpChild( void )
  *  has also gotten rid of the controlling terminal there is no great
  *  harm in not making the sub-daemons as leaders.
  */
-#if defined (SYSV) || defined (SVR4) || defined(__linux__)
+#if defined (SYSV) || defined (SVR4) || defined(__linux__) || defined(_AIX)
 	setpgrp ();
 #else
 	setpgrp (0, getpid ());

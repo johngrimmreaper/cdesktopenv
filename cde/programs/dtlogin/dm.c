@@ -68,6 +68,10 @@
 # include	"dm.h"
 # include	"vgmsg.h"
 
+#ifdef _AIX
+#include <sys/file.h>
+#endif
+
 #ifdef sun
 #include <sys/kbio.h>
 #include <sys/kbd.h>

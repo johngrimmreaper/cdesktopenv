@@ -72,7 +72,7 @@ BecomeDaemon( void )
      * Close standard file descriptors and get rid of controlling tty
      */
 
-#if defined(SYSV) || defined (SVR4) || defined(__linux__)
+#if defined(SYSV) || defined (SVR4) || defined(__linux__) || defined(_AIX)
     setpgrp ();
 #else
     setpgrp (0, getpid());
