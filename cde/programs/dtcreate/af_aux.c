@@ -45,14 +45,10 @@
 #include <Xm/FileSB.h>
 #include <Xm/List.h>
 #include <sys/stat.h>
-#if defined(AIXV3)
-#    include <sys/dir.h>
+#if defined(__linux__) || defined(_AIX)
+#  include <dirent.h>
 #else
-#  if defined(__linux__)
-#    include <dirent.h>
-#  else
-#    include <sys/dirent.h>
-#  endif
+#  include <sys/dirent.h>
 #endif
 
 #include <Dt/Icon.h>
