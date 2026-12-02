@@ -89,24 +89,15 @@ extern char      *strupper(), *strlower();
 #if defined(__cplusplus)
 }
 
-#if defined(__aix) || defined(__linux__) || defined(CSRG_BASED)
+#if defined(_AIX) || defined(__linux__) || defined(CSRG_BASED)
 #include <stdlib.h>
 #else
 #include <malloc.h>
 #endif /* aix linux CSRG_BASED */
 
 inline char *strnew(size_t len) { return (char*)malloc(len + 1); }
-#if defined(sun) || defined(__sun)
 inline void  strfree(const char *s)
 	{ if (s != NULL) free((char *)s); }
-#else
-inline void  strfree(const char *s)
-#if defined(CSRG_BASED)
-	{ if (s != NULL) free((void *)s); }
-#else
-	{ if (s != NULL) free((void *)s); }
-#endif /* bsd */
-#endif
 #if defined(bsd)
 inline char *strdup(const char *s)
 	{ return strcpy((char*)malloc(strlen(s) + 1), s); }
