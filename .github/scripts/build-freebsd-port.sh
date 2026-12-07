@@ -35,16 +35,26 @@ pkg install -y -r FreeBSD-ports git-lite python3
 archive_commit=$(gzip -dc cde-source.tar.gz | git get-tar-commit-id)
 test "$archive_commit" = "$1"
 
-git clone --quiet --depth 1 --single-branch --branch main \
-    https://git.FreeBSD.org/ports.git /usr/ports
+ports_repository=${3:-https://git.FreeBSD.org/ports.git}
+ports_branch=${4:-main}
+expected_ports_sha=${5:-}
+git clone --quiet --depth 1 --single-branch --branch "$ports_branch" \
+    "$ports_repository" /usr/ports
 cd /usr/ports/x11/cde-devel
+ports_sha=$(git rev-parse HEAD)
 {
-    printf 'FreeBSD ports commit: %s\n' "$(git rev-parse HEAD)"
+    printf 'FreeBSD ports repository: %s\n' "$ports_repository"
+    printf 'FreeBSD ports branch: %s\n' "$ports_branch"
+    printf 'FreeBSD ports commit: %s\n' "$ports_sha"
     for var in PKGORIGIN PKGNAME GH_TAGNAME WRKSRC_SUBDIR CONFIGURE_ARGS MAKE_JOBS_UNSAFE; do
         printf '%s: ' "$var"
         make -V "$var"
     done
 } | tee "$logs/port.txt"
+if [ -n "$expected_ports_sha" ] && [ "$ports_sha" != "$expected_ports_sha" ]; then
+    printf 'Expected Ports commit %s, found %s\n' "$expected_ports_sha" "$ports_sha" >&2
+    exit 1
+fi
 cp Makefile distinfo "$logs/"
 make install-missing-packages
 pkg query '%n-%v' | sort > "$logs/dependencies.txt"
