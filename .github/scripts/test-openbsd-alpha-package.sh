@@ -12,7 +12,8 @@ for name in dtlogin dtsession dtappgather dtterm; do
     stat -f '%Sp %Su:%Sg %N' "$stage$prefix/bin/$name" "$prefix/bin/$name"
 done
 for name in dtappgather dtsession; do
-    test "$(stat -f '%u:%Lp' "$prefix/bin/$name")" = 0:4755
+    test ! -u "$stage$prefix/bin/$name"
+    test "$(stat -f '%u:%Mp%Lp' "$prefix/bin/$name")" = 0:4755
 done
 test ! -u "$prefix/bin/dtterm"
 test "$(stat -f '%Lp' "$prefix/bin/dtmail")" = 0
@@ -24,6 +25,16 @@ grep -F "$xbin/X" "$prefix/config/Xservers"
 for script in config/Xfailsafe config/Xsetup bin/Xsession; do
     grep -F "$xbin" "$prefix/$script" >/dev/null
 done
+grep -F XDG_RUNTIME_DIR "$prefix/config/Xconfig"
+strings "$prefix/bin/dtlogin" > /tmp/dtlogin-strings
+for value in "$xbin/xterm" "$xbin/xrdb" "/usr/bin:/bin:/usr/sbin:/sbin:$(make show=LOCALBASE)/bin:$xbin"; do
+    grep -Fx "$value" /tmp/dtlogin-strings
+done
+# Keep the native staging comparison for review, including special directives.
+cp pkg/PLIST /tmp/cde-PLIST.before
+make update-plist
+cp pkg/PLIST /home/cde-ci/diagnostics/PLIST.generated
+diff -u /tmp/cde-PLIST.before pkg/PLIST > /home/cde-ci/diagnostics/PLIST.diff || test "$?" = 1
 pkg_delete -I "$package"
 test ! -e "$prefix/bin/dtlogin"
 echo "CDE package installation, permissions, runtime paths, dtksh, and removal checked."
