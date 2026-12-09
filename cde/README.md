@@ -87,7 +87,7 @@ $ sudo gmake install
 Of course change to location of your TCL directory as needed for your
 system.
 
-### Selecting the X11 programs used by dtlogin
+### Selecting the X11 program directory
 
 Pass `XBINDIR` to make when building and installing from a clean tree.
 For example, NetBSD pkgsrc with modular X11 can use
@@ -96,10 +96,14 @@ Give the absolute runtime directory as it will appear in Xservers and in
 unquoted shell commands. A staged install takes a separate `DESTDIR`.
 
 This selects the server, xrdb, terminals and other X11 commands used by
-dtlogin and its generated scripts. Omitting it preserves the platform
-defaults, including the separate Xorg and OpenWindows locations on
-Solaris. Xconfig resources can override individual programs. AIX keeps
-its xserverrc launcher and querykbd utility in their platform locations.
+dtlogin and its generated scripts. It also selects xrdb in dtimsstart
+and dtsession, and the X11 directory used when DtSvc inserts CDE into
+PATH. Without XBINDIR, these clients use the xrdb detected by configure
+and DtSvc uses its containing directory. For dtlogin, omitting XBINDIR
+preserves the platform defaults, including the separate Xorg and
+OpenWindows locations on Solaris. Xconfig resources can override individual
+programs. AIX keeps its xserverrc launcher and querykbd utility in their
+platform locations.
 Configure discovers X11 headers and libraries separately.
 
 ## Installing the dtterm terminfo entry
@@ -134,6 +138,17 @@ compile to a separate file with `tic -o /path/to/dtterm.cdb dtterm.ti`
 and consult `terminfo(5)` for how to make that database visible to
 applications. NetBSD's `-o` takes a database filename.
 
+### FreeBSD PAM authentication
+
+FreeBSD builds with native PAM use the installed `dtlogin` and `dtsession`
+policies (by default in `/usr/local/etc/pam.d`; override with
+`--with-pam-dir`). Install `security/unix-selfauth-helper` before using
+the default screen-lock policy. Its `unix-selfauth` PAM service enables
+local password authentication for the calling account without making
+`dtsession` setuid-root. The helper does not authenticate other local
+accounts on behalf of an unprivileged session. Sites using a different
+authentication backend can configure the native PAM service instead.
+
 # Support
 
 ## Mailing list
@@ -151,12 +166,3 @@ Please see
 https://sourceforge.net/p/cdesktopenv/wiki/Contributing%20to%20CDE/
 
 for information on how to contribute.
-
-
-
-
-
-
-
-
-
