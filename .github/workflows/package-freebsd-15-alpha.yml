@@ -107,7 +107,7 @@ jobs:
               "CDE_INSTALLATION_TOP \"$dt_prefix\"" \
               "CDE_DATA_TOP \"$dt_prefix\"" \
               "CDE_CONFIGURATION_TOP \"$dt_prefix/etc\""; do
-              grep -Fx "#define $definition" "$wrksrc/cde_config.h"
+              grep -Fx "#define $definition" "$wrksrc/include/cde_config.h"
           done
           for d in programs/dtsearchpath/dtappg programs/dtsession programs/dtterm; do
               if grep -nE '^[[:blank:]]+-?(chown|chgrp)[[:blank:]]' "$wrksrc/$d/Makefile"; then
