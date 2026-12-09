@@ -1,0 +1,215 @@
+name: CDE package CI - FreeBSD 15 Alpha
+
+on:
+  push:
+    branches: [cde-alpha]
+  workflow_dispatch:
+    inputs:
+      cde_ref:
+        description: CDE branch, tag or commit
+        required: true
+        type: string
+        default: cde-alpha
+      ports_branch:
+        description: FreeBSD ports fork branch
+        required: true
+        type: string
+        default: update/cde-devel-alpha
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cde-package-freebsd-15-alpha-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Build and install x11/cde-devel from Reaper's Ports fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    env:
+      CDE_REPOSITORY: ${{ github.repository }}
+      PORTS_REPOSITORY: https://github.com/johngrimmreaper/freebsd-ports.git
+      PORTS_BRANCH: ${{ inputs.ports_branch || 'update/cde-devel-alpha' }}
+
+    steps:
+      - name: Check out the workflow scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check out the CDE source under test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.CDE_REPOSITORY }}
+          ref: ${{ inputs.cde_ref || github.sha }}
+          path: cde-under-test
+          persist-credentials: false
+
+      - name: Resolve build inputs and export the CDE source
+        run: |
+          job="$RUNNER_TEMP/freebsd-ci"
+          mkdir -p "$job/diagnostics"
+          cde_sha=$(git -C cde-under-test rev-parse HEAD)
+          ports_sha=$(git ls-remote --exit-code "$PORTS_REPOSITORY" "refs/heads/$PORTS_BRANCH" | cut -f1)
+          [[ "$ports_sha" =~ ^[0-9a-f]{40}$ ]]
+          printf 'CDE_SHA=%s\nPORTS_SHA=%s\n' "$cde_sha" "$ports_sha" >> "$GITHUB_ENV"
+          git -C cde-under-test archive --format=tar "$cde_sha" | gzip -n > "$job/cde-source.tar.gz"
+          sha256sum "$job/cde-source.tar.gz" | cut -d' ' -f1 > "$job/source.sha256"
+          {
+            printf 'CDE repository: %s\nCDE source injected after port extraction: %s\n' "$CDE_REPOSITORY" "$cde_sha"
+            printf 'CDE source tree: %s\n' "$(git -C cde-under-test rev-parse "$cde_sha:cde")"
+            printf 'Source archive SHA256: %s\n' "$(cat "$job/source.sha256")"
+            printf 'Ports repository: %s\nPorts branch: %s\nPorts commit: %s\n' \
+              "$PORTS_REPOSITORY" "$PORTS_BRANCH" "$ports_sha"
+          } | tee "$job/diagnostics/source.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install QEMU and cloud image tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends acl qemu-system-x86 qemu-utils seabios xorriso
+
+      - name: Boot the official FreeBSD release image
+        id: vm
+        run: bash .github/scripts/start-freebsd-vm.sh 15
+
+      - name: Build, check and install the CDE port
+        id: build
+        env:
+          FREEBSD_RELEASE: ${{ steps.vm.outputs.release }}
+        run: |
+          job="$RUNNER_TEMP/freebsd-ci"
+          ssh -F "$job/ssh_config" freebsd 'mkdir -p /var/tmp/cde-ci/diagnostics'
+          scp -F "$job/ssh_config" "$job/cde-source.tar.gz" "$job/source.sha256" \
+            .github/scripts/build-freebsd-port.sh .github/scripts/report-freebsd-motif.py freebsd:/var/tmp/cde-ci/
+          ssh -F "$job/ssh_config" freebsd sh /var/tmp/cde-ci/build-freebsd-port.sh \
+            "$CDE_SHA" "$FREEBSD_RELEASE" "$PORTS_REPOSITORY" "$PORTS_BRANCH" "$PORTS_SHA" \
+            2>&1 | tee "$job/diagnostics/port.log"
+
+      - name: Verify packaged permissions, shebang and configured CDE paths
+        run: |
+          job="$RUNNER_TEMP/freebsd-ci"
+          ssh -F "$job/ssh_config" freebsd sh -s <<'FREEBSD' | tee -a "$GITHUB_STEP_SUMMARY" "$job/diagnostics/install-policy.txt"
+          set -eu
+          port=/usr/ports/x11/cde-devel
+          dt_prefix=$(make -C "$port" -V DT_PREFIX)
+          wrksrc=$(make -C "$port" -V WRKSRC)
+          perl=$(make -C "$port" -V PERL)
+          printf 'Perl shebang: '
+          head -n 1 "$wrksrc/programs/dtinfo/tools/bin/ccdate"
+          test "$(head -n 1 "$wrksrc/programs/dtinfo/tools/bin/ccdate")" = "#!$perl"
+          for definition in \
+              "CDE_INSTALLATION_TOP \"$dt_prefix\"" \
+              "CDE_DATA_TOP \"$dt_prefix\"" \
+              "CDE_CONFIGURATION_TOP \"$dt_prefix/etc\""; do
+              grep -Fx "#define $definition" "$wrksrc/cde_config.h"
+          done
+          for d in programs/dtsearchpath/dtappg programs/dtsession programs/dtterm; do
+              if grep -nE '^[[:blank:]]+-?(chown|chgrp)[[:blank:]]' "$wrksrc/$d/Makefile"; then
+                  echo "Unexpected active ownership hook in $d" >&2
+                  exit 1
+              fi
+          done
+          for bin in dtterm dtsession dtmail; do
+              mode=$(stat -f '%Lp' "$dt_prefix/bin/$bin")
+              printf 'Installed %s mode %s\n' "$bin" "$mode"
+              test "$mode" = 755
+          done
+          set -- /var/tmp/cde-ci/packages/*.pkg
+          test "$#" -eq 1
+          python3 - "$1" "$dt_prefix/bin/dtappgather" <<'PYTHON'
+          import grp
+          import json
+          from pathlib import Path
+          import pwd
+          import stat
+          import subprocess
+          import sys
+
+          package, binary = sys.argv[1:]
+          manifest = subprocess.check_output(["tar", "-xOf", package, "+MANIFEST"])
+          entry = json.loads(manifest)["files"][binary]
+          packaged = (entry["uname"], entry["gname"], int(entry["perm"], 8))
+          metadata = Path(binary).stat()
+          installed = (
+              pwd.getpwuid(metadata.st_uid).pw_name,
+              grp.getgrgid(metadata.st_gid).gr_name,
+              stat.S_IMODE(metadata.st_mode),
+          )
+          for label, (owner, group, mode) in (("Package", packaged), ("Installed", installed)):
+              print(f"{label} dtappgather {owner}:{group} {mode:04o}")
+          expected = ("root", "wheel", 0o4755)
+          if packaged != expected or installed != expected:
+              raise SystemExit("Expected root:wheel 4755 in the package and on disk")
+          PYTHON
+          FREEBSD
+
+      - name: Collect FreeBSD diagnostics
+        if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
+        run: |
+          job="$RUNNER_TEMP/freebsd-ci"
+          scp -F "$job/ssh_config" -r freebsd:/var/tmp/cde-ci/diagnostics "$job/diagnostics/guest"
+          if test -f "$job/diagnostics/guest/port.txt"; then
+            cat "$job/diagnostics/guest/port.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Report Motif version
+        if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
+        run: |
+          logs="$RUNNER_TEMP/freebsd-ci/diagnostics/guest"
+          for phase in build install; do
+            report="$logs/motif-$phase"
+            if [[ -s "$report.md" ]]; then
+              cat "$report.txt"
+              cat "$report.md" >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Motif $phase report unavailable." | tee -a "$GITHUB_STEP_SUMMARY"
+              test '${{ steps.build.outcome }}' != success
+            fi
+          done
+
+      - name: Analyze the ports build log
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        env:
+          FREEBSD_RELEASE: ${{ steps.vm.outputs.release }}
+        run: |
+          logs="$RUNNER_TEMP/freebsd-ci/diagnostics"
+          if test -s "$logs/port.log"; then
+            python3 .github/scripts/analyze-build-log.py \
+              --log "$logs/port.log" --label "FreeBSD $FREEBSD_RELEASE amd64 / x11/cde-devel" \
+              --output-dir "$logs/analyzer" --summary-file "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Retrieve the tested package
+        if: ${{ success() }}
+        run: |
+          job="$RUNNER_TEMP/freebsd-ci"
+          mkdir -p "$job/packages"
+          scp -F "$job/ssh_config" 'freebsd:/var/tmp/cde-ci/packages/*.pkg' "$job/packages/"
+
+      - name: Stop FreeBSD
+        if: ${{ always() }}
+        run: |
+          pidfile="$RUNNER_TEMP/freebsd-ci/vm/qemu.pid"
+          if test -s "$pidfile"; then kill "$(cat "$pidfile")" || true; fi
+
+      - name: Upload diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cde-freebsd-15-alpha-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/freebsd-ci/diagnostics
+          if-no-files-found: warn
+
+      - name: Upload the FreeBSD package
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cde-freebsd-alpha-${{ steps.vm.outputs.release }}-amd64-${{ env.CDE_SHA }}-ports-${{ env.PORTS_SHA }}
+          path: ${{ runner.temp }}/freebsd-ci/packages/*.pkg
+          if-no-files-found: error
