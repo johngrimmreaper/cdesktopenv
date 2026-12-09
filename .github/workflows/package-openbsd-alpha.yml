@@ -2,7 +2,7 @@ name: OpenBSD Alpha - qdbm vista.h comparison
 
 on:
   push:
-    branches: [ci/openbsd-qdbm-vista]
+    branches: [ci/openbsd-qdbm-upstream-fix]
 
 permissions:
   contents: read
@@ -18,8 +18,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - variant: with-patch
-            ports_sha: a899a52b8069c6bbcbf2d9c675ebbf964275d243
           - variant: without-patch
             ports_sha: ce5330376ff01b91b255be1654467e3bad7b90e0
     runs-on: ubuntu-24.04
@@ -43,7 +41,7 @@ jobs:
         id: cde
         with:
           repository: ${{ env.CDE_REPOSITORY }}
-          ref: 75669d561ea1e08d4a1b5c0b28bfa8d4372db303
+          ref: f855409405abd8726b8837d974e69e8904741940
           path: selected-cde
           persist-credentials: false
 
