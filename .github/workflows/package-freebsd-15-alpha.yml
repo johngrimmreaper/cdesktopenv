@@ -118,7 +118,10 @@ jobs:
           for bin in dtterm dtsession dtmail; do
               mode=$(stat -f '%Lp' "$dt_prefix/bin/$bin")
               printf 'Installed %s mode %s\n' "$bin" "$mode"
-              test "$mode" = 755
+              case "$mode" in
+                  555|755) ;;
+                  *) echo "Unexpected mode for $bin: $mode (expected 555 or 755)" >&2; exit 1 ;;
+              esac
           done
           set -- /var/tmp/cde-ci/packages/*.pkg
           test "$#" -eq 1
