@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cde-package-freebsd-15-alpha-${{ github.ref }}
+  group: cde-package-freebsd-15-alpha-${{ inputs.cde_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -150,6 +150,29 @@ jobs:
           if packaged != expected or installed != expected:
               raise SystemExit("Expected root:wheel 4755 in the package and on disk")
           PYTHON
+          FREEBSD
+
+      - name: Verify native FreeBSD PAM integration
+        run: |
+          job="$RUNNER_TEMP/freebsd-ci"
+          ssh -F "$job/ssh_config" freebsd sh -s <<'FREEBSD' | tee -a "$GITHUB_STEP_SUMMARY" "$job/diagnostics/pam-policy.txt"
+          set -eu
+          port=/usr/ports/x11/cde-devel
+          dt_prefix=$(make -C "$port" -V DT_PREFIX)
+          prefix=$(make -C "$port" -V PREFIX)
+          localbase=$(make -C "$port" -V LOCALBASE)
+          test ! -u "$dt_prefix/bin/dtsession"
+          ldd "$dt_prefix/lib/libDtSvc.so" | grep -E 'libpam\.so'
+          nm -D "$dt_prefix/lib/libDtSvc.so" | grep '_DtSvcPamAuthenticateOnce'
+          pkg info -e unix-selfauth-helper
+          test -u "$localbase/libexec/unix-selfauth-helper"
+          for service in dtlogin dtsession; do
+              test -f "$prefix/etc/pam.d/$service"
+              cmp "$prefix/etc/pam.d/$service" "$prefix/etc/pam.d/$service.sample"
+              stat -f '%Su:%Sg %Lp %N' "$prefix/etc/pam.d/$service"
+          done
+          grep -Fx 'auth include unix-selfauth' "$prefix/etc/pam.d/dtsession"
+          grep -Fx 'auth required pam_unix.so' "$prefix/etc/pam.d/dtlogin"
           FREEBSD
 
       - name: Collect FreeBSD diagnostics
