@@ -31,5 +31,6 @@ done <<'TARGETS'
 lib/DtSearch/raima alloc.c libraima_la-alloc.lo
 lib/DtSearch vstfunct.c libDtSearch_la-vstfunct.lo
 programs/dtsr dtsrcreate.c dtsrcreate.o
+programs/dtdocbook/dtsr mkdbd.c mkdbd-mkdbd.o
 TARGETS
 exit "$failed"

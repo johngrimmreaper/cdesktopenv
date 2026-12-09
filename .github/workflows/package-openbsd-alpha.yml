@@ -41,7 +41,7 @@ jobs:
         id: cde
         with:
           repository: ${{ env.CDE_REPOSITORY }}
-          ref: f855409405abd8726b8837d974e69e8904741940
+          ref: 0389c768d36d1f30ae42d9ced075b317ab1c7cf4
           path: selected-cde
           persist-credentials: false
 
