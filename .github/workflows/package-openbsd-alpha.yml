@@ -1,30 +1,8 @@
-name: CDE package CI - OpenBSD Alpha
+name: OpenBSD Alpha - qdbm vista.h comparison
 
 on:
   push:
-    branches: [cde-alpha]
-  workflow_dispatch:
-    inputs:
-      cde_repository:
-        description: CDE source repository
-        type: string
-        default: johngrimmreaper/cdesktopenv
-        required: true
-      cde_ref:
-        description: CDE branch, tag or commit
-        type: string
-        default: cde-alpha
-        required: true
-      ports_repository:
-        description: OpenBSD ports repository
-        type: string
-        default: johngrimmreaper/ports
-        required: true
-      ports_ref:
-        description: Ports branch, tag or commit
-        type: string
-        default: update/cde-alpha
-        required: true
+    branches: [ci/openbsd-qdbm-vista]
 
 permissions:
   contents: read
@@ -35,7 +13,15 @@ concurrency:
 
 jobs:
   package:
-    name: Build the x11/cde port on OpenBSD -current amd64
+    name: OpenBSD Alpha with qdbm (${{ matrix.variant }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: with-patch
+            ports_sha: a899a52b8069c6bbcbf2d9c675ebbf964275d243
+          - variant: without-patch
+            ports_sha: ce5330376ff01b91b255be1654467e3bad7b90e0
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     defaults:
@@ -43,8 +29,8 @@ jobs:
         shell: bash
     env:
       OPENBSD_SNAPSHOT_URL: https://cdn.openbsd.org/pub/OpenBSD/snapshots
-      CDE_REPOSITORY: ${{ inputs.cde_repository || github.repository }}
-      PORTS_REPOSITORY: ${{ inputs.ports_repository || 'johngrimmreaper/ports' }}
+      CDE_REPOSITORY: johngrimmreaper/cdesktopenv
+      PORTS_REPOSITORY: johngrimmreaper/ports
 
     steps:
       - name: Check out the workflow scripts
@@ -57,7 +43,7 @@ jobs:
         id: cde
         with:
           repository: ${{ env.CDE_REPOSITORY }}
-          ref: ${{ inputs.cde_ref || github.sha }}
+          ref: 75669d561ea1e08d4a1b5c0b28bfa8d4372db303
           path: selected-cde
           persist-credentials: false
 
@@ -66,7 +52,7 @@ jobs:
         id: ports
         with:
           repository: ${{ env.PORTS_REPOSITORY }}
-          ref: ${{ inputs.ports_ref || 'update/cde-alpha' }}
+          ref: ${{ matrix.ports_sha }}
           path: selected-ports
           persist-credentials: false
 
@@ -103,14 +89,20 @@ jobs:
           job="$RUNNER_TEMP/openbsd-ci"
           ssh -F "$job/ssh_config" openbsd 'mkdir -p /home/cde-ci/diagnostics'
           scp -F "$job/ssh_config" "$job"/{cde-source.tar.gz,source.sha256,ports.tar.gz} \
-            .github/scripts/build-openbsd-port.sh .github/scripts/report-openbsd-motif.sh \
+            .github/scripts/build-openbsd-port.sh .github/scripts/report-openbsd-motif.sh .github/scripts/trace-openbsd-vista.sh \
             openbsd:/home/cde-ci/
-          ssh -F "$job/ssh_config" openbsd 'sh /home/cde-ci/build-openbsd-port.sh' 2>&1 | tee "$job/diagnostics/port.log"
+          ssh -F "$job/ssh_config" openbsd 'sh /home/cde-ci/build-openbsd-port.sh --trace-vista' 2>&1 | tee "$job/diagnostics/port.log"
 
       - name: Test the installed package and remove it
         run: |
           job="$RUNNER_TEMP/openbsd-ci"
           ssh -F "$job/ssh_config" openbsd 'sh -se' < .github/scripts/test-openbsd-alpha-package.sh 2>&1 | tee "$job/diagnostics/package-smoke.log"
+
+      - name: Trace each configured component independently
+        if: ${{ !cancelled() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        run: |
+          job="$RUNNER_TEMP/openbsd-ci"
+          ssh -F "$job/ssh_config" openbsd 'sh /home/cde-ci/trace-openbsd-vista.sh probe' | tee "$job/diagnostics/vista-summary.txt"
 
       - name: Collect guest diagnostics
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
@@ -147,7 +139,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-openbsd-alpha-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          name: qdbm-${{ matrix.variant }}-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/openbsd-ci/diagnostics
           if-no-files-found: warn
 
@@ -159,6 +151,6 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-openbsd-alpha-amd64-${{ steps.cde.outputs.commit }}
+          name: qdbm-${{ matrix.variant }}-amd64-${{ steps.cde.outputs.commit }}
           path: ${{ runner.temp }}/openbsd-ci/packages/*.tgz
           if-no-files-found: error

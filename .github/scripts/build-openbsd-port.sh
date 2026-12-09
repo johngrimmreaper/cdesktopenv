@@ -45,6 +45,18 @@ tar -xzof "$job/cde-source.tar.gz" -C "$source"
 chown -R "$owner" "$source"
 test -f "$source/configure.ac"
 
+if test "${1-}" = --trace-vista; then
+    pkg_add -I qdbm
+    qdbm=$(pkg_info -e databases/qdbm)
+    header=$(make show=LOCALBASE)/include/vista.h
+    pkg_info -qL "$qdbm" | grep -Fx "$header"
+    printf '%s\n' "$qdbm" > "$job/diagnostics/qdbm.txt"
+    sha256 "$header" "$source/include/Dt/vista.h" >> "$job/diagnostics/qdbm.txt"
+    cat "$job/diagnostics/qdbm.txt"
+    make configure
+    sh "$job/trace-openbsd-vista.sh" instrument
+fi
+
 if make package; then
     test -s "$package"
     for archive in $(make show=PKGFILES); do
