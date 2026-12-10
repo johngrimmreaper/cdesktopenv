@@ -66,21 +66,24 @@ XCOMM
       zh_CN*    | chinese-s*    )
 
         DTIMS_SCRIPT=0020.dtims
-        DTIMS_CMD="CDE_INSTALLATION_TOP/bin/dtimsstart -env -shell ksh"
+        DTIMS_CMD="CDE_DTIMSSTART_PROGRAM"
 
-        if [[ -x "${DTIMS_CMD%% *}" ]]; then
+        if [[ -x "$DTIMS_CMD" ]]; then
 
-          HASH execute DTIMS_CMD and 'eval' its output
-          Log "$DTIMS_SCRIPT: \"${DTIMS_CMD%% *}\" started."
-          eval ` $DTIMS_CMD `
-
-          HASH  set CDE_IMS_PID to 0 (IMS started, but its pid is unknown.)
-          CDE_IMS_PID=0
+          HASH Execute dtimsstart and apply its environment only on success.
+          Log "$DTIMS_SCRIPT: \"$DTIMS_CMD\" started."
+          if DTIMS_ENV=$("$DTIMS_CMD" -env -shell ksh); then
+            eval "$DTIMS_ENV"
+            HASH IMS started, but its pid is unknown.
+            CDE_IMS_PID=0
+          else
+            Log "$DTIMS_SCRIPT: \"$DTIMS_CMD\" failed."
+          fi
         else
-          Log "$DTIMS_SCRIPT: \"${DTIMS_CMD%% *}\" not found."
+          Log "$DTIMS_SCRIPT: \"$DTIMS_CMD\" not found."
         fi
 
-        unset DTIMS_CMD DTIMS_SCRIPT
+        unset DTIMS_CMD DTIMS_SCRIPT DTIMS_ENV
         ;;
     esac
     unset DTSTARTIMS
